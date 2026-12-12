@@ -9,9 +9,7 @@
 
 ## 1. Class Distribution
 
-![Class Distribution Bar](file:///C:/Users/Drache%20Shop/.gemini/antigravity/brain/e2d8952e-4a6f-4df9-b9d3-9d8cffd6b121/uploaded_image_0_1765361121907.png)
 
-![Class Distribution Pie](file:///C:/Users/Drache%20Shop/.gemini/antigravity/brain/e2d8952e-4a6f-4df9-b9d3-9d8cffd6b121/uploaded_image_1_1765361121907.png)
 
 ### Findings:
 - **Highly Imbalanced Classes**:

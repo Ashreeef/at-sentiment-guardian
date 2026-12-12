@@ -5,7 +5,6 @@
 
 ## Model Comparison (Validation Set)
 
-![Baseline Comparison](file:///C:/Users/Drache%20Shop/.gemini/antigravity/brain/e2d8952e-4a6f-4df9-b9d3-9d8cffd6b121/uploaded_image_1765378362324.png)
 
 ### Performance Metrics
 
