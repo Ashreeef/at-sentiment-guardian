@@ -8,7 +8,7 @@ and an urgency level, so that urgent complaints can be found quickly.
 
 ## Results
 
-Measured on a held-out test set (`notebooks/03_baseline_model.ipynb`):
+Baseline models compared on the validation set (`notebooks/03_baseline_model.ipynb`):
 
 | Model (TF-IDF, 1-2 grams) | Val accuracy | Val F1 (weighted) | Val F1 (macro) |
 |---|---|---|---|
