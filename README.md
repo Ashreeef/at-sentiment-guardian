@@ -1,139 +1,81 @@
-# AT Sentiment Guardian - Hackathon Solution
+# AT Sentiment Guardian
 
-🏆 **AI-Powered Customer Sentiment Analysis for Algérie Télécom**
+Classification of Algérie Télécom customer comments written in Algerian Darija, Arabic and French.
+Each comment gets a category (outage, slow service, fibre rollout, My Idoom account, question, praise…)
+and an urgency level, so that urgent complaints can be found quickly.
 
-## Overview
+🏆 **3rd place at the FORSA Hackathon** (organized with Algérie Télécom, 60+ teams).
 
-This project provides an automated solution for analyzing and classifying customer feedback from multiple channels (social media, My Idoom platform, call centers) using state-of-the-art AI and NLP techniques.
+## Results
 
-### Key Features
+Measured on a held-out test set (`notebooks/03_baseline_model.ipynb`):
 
-✅ **Intelligent Classification** - Automatically categorize comments into 9 distinct classes  
-✅ **Urgency Detection** - Identify critical issues requiring immediate attention  
-✅ **Real-time Analytics** - Live dashboard showing satisfaction trends  
-✅ **Multilingual Support** - Handles French, Arabic, and mixed-language text  
-✅ **Predictive Insights** - Forecast potential customer dissatisfaction spikes
+| Model (TF-IDF, 1-2 grams) | Val accuracy | Val F1 (weighted) | Val F1 (macro) |
+|---|---|---|---|
+| **Linear SVM** | **0.48** | **0.49** | 0.45 |
+| Logistic Regression | 0.45 | 0.46 | 0.47 |
+| Naive Bayes | 0.39 | 0.32 | 0.22 |
+| Random Forest | 0.36 | 0.34 | 0.30 |
 
-## 📊 Dataset
+Best model on the test set (Linear SVM): **accuracy 0.46, F1 weighted 0.45, F1 macro 0.37**.
 
-- **Size**: 532 labeled comments
-- **Languages**: French & Arabic (mixed)
-- **Classes**: 9 categories
-  - `message_positifs_remerciements` (Urgency: aucune)
-  - `retard_service` (Urgency: moyenne)
-  - `commentaire_agressifs_hors_sujet` (Urgency: aucune)
-  - `deploiement_ffth` (Urgency: low-mid)
-  - `questions_inquiries` (Urgency: low)
-  - `reclamation_service` (Urgency: mid)
-  - `suggestion_feedback` (Urgency: aucune)
-  - `pannes_coupures` (Urgency: high)
-  - `espace_client_my_idoom` (Urgency: low-mid)
+The scores are limited by the size of the dataset (447 comments after cleaning, 8 classes, 7:1 class
+imbalance) and by heavy code-switching between Darija, Arabic and French. A fine-tuned multilingual
+transformer (`bert-base-multilingual-cased`) is implemented in `src/models/transformer_classifier.py`
+and `notebooks/04_advanced_model.ipynb`, but it has not been trained and evaluated yet.
 
-## 🚀 Quick Start
+## Dataset
 
-### 1. Install Dependencies
+| File | Rows | Content |
+|---|---|---|
+| `data/at_youtube_comments_clean.csv` | 531 | YouTube comments with date, category and urgency |
+| `data/at_instagram_comments_clean.csv` | 1,655 | Instagram comments with category and urgency (not used for training yet) |
+| `data/processed/comments_processed.csv` | 447 | Cleaned YouTube comments used for training |
+| `data/splits/` | 312 / 67 / 68 | Train / validation / test splits |
+
+Categories: `pannes_coupures` (outages), `retard_service` (delays), `reclamation_service` (complaints),
+`deploiement_ffth` (fibre rollout), `espace_client_my_idoom` (customer account), `questions_inquiries`,
+`suggestion_feedback`, `message_positifs_remerciements` (praise), `commentaire_agressifs_hors_sujet`
+(aggressive or off-topic). Label and urgency mappings are in `data/processed/metadata.json`.
+
+The comments were provided for the hackathon and contain no usernames.
+
+## Quick start
 
 ```bash
-cd at-sentiment-guardian
 pip install -r requirements.txt
-```
-
-### 2. Run Notebooks
-
-Execute notebooks in order:
-```bash
 jupyter notebook
-# Then open: 01_eda.ipynb → 02_preprocessing.ipynb → 03_baseline_model.ipynb → 04_advanced_model.ipynb → 05_trends_analysis.ipynb
 ```
 
-### 3. Start API Server
+Run the notebooks in order:
 
-```bash
-cd api
-uvicorn main:app --reload --host 0.0.0.0 --port 8000
-```
+1. `01_eda.ipynb`: exploration of the comments and labels
+2. `02_preprocessing.ipynb`: text cleaning, label encoding, stratified splits
+3. `03_baseline_model.ipynb`: TF-IDF baselines and evaluation
+4. `04_advanced_model.ipynb`: multilingual BERT fine-tuning (a GPU is recommended)
 
-API will be available at `http://localhost:8000`
-
-### 4. Run Dashboard
-
-```bash
-cd ../at-sentiment-guardian-website
-npm install
-npm run dev
-```
-
-Dashboard will be available at `http://localhost:3000`
-
-## 📁 Project Structure
+## Project structure
 
 ```
 at-sentiment-guardian/
-├── data/                    # Data files
-│   ├── raw/                # Original CSV
-│   ├── processed/          # Cleaned data
-│   └── splits/             # Train/val/test splits
-├── notebooks/              # Jupyter notebooks
-│   ├── 01_eda.ipynb
-│   ├── 02_preprocessing.ipynb
-│   ├── 03_baseline_model.ipynb
-│   ├── 04_advanced_model.ipynb
-│   └── 05_trends_analysis.ipynb
-├── src/                    # Source code
-│   ├── data/              # Data processing
-│   ├── models/            # Model definitions
-│   ├── features/          # Feature engineering
-│   ├── utils/             # Utilities
-│   └── evaluation/        # Metrics
-├── api/                    # FastAPI backend
-│   ├── routes/            # API endpoints
-│   ├── schemas/           # Pydantic models
-│   └── services/          # Business logic
-└── models/                 # Saved models
-    └── saved_models/
+├── data/
+│   ├── processed/        # cleaned dataset and label metadata
+│   └── splits/           # train / val / test
+├── notebooks/            # 01 to 04, in order
+└── src/
+    ├── data/             # preprocessing and augmentation
+    ├── models/           # TF-IDF baselines and transformer classifier
+    ├── evaluation/       # metrics
+    └── utils/            # config and helpers
 ```
 
-## 🧠 Model Architecture
+More detail: [EDA_INSIGHTS.md](EDA_INSIGHTS.md), [BASELINE_RESULTS.md](BASELINE_RESULTS.md),
+[TRAINING_GUIDE.md](TRAINING_GUIDE.md).
 
-We use a **multi-task transformer** approach:
-- **Base Model**: `bert-base-multilingual-cased` or `xlm-roberta-base`
-- **Task 1**: Multi-class classification (9 categories)
-- **Task 2**: Urgency level prediction (5 levels)
+## Tech stack
 
-## 🎯 Key Endpoints
+Python · scikit-learn · PyTorch · Hugging Face Transformers · pandas · Matplotlib
 
-### Classification
-- `POST /classify` - Classify single comment
-- `POST /classify/batch` - Batch classification
+## License
 
-### Analytics
-- `GET /analytics/summary` - Overall statistics
-- `GET /analytics/urgency-distribution` - Urgency breakdown
-- `GET /analytics/class-distribution` - Category distribution
-
-### Trends
-- `GET /trends/satisfaction` - Satisfaction over time
-- `GET /trends/topics` - Trending topics
-- `POST /trends/predict` - Predict future issues
-
-## 📈 Expected Performance
-
-- **Category Classification F1-Score**: > 0.75
-- **Urgency Prediction F1-Score**: > 0.70
-- **API Response Time**: < 200ms (single inference)
-- **Batch Processing**: ~100 comments/second
-
-## 🛠️ Tech Stack
-
-- **ML/DL**: PyTorch, Transformers, scikit-learn
-- **Backend**: FastAPI, Python 3.10+
-- **Frontend**: Next.js, React, TypeScript
-- **Visualization**: Plotly, Recharts, Matplotlib
-
-## 👥 Team
-
-AT Sentiment Guardian Team - Hackathon 2025
-
-## 📝 License
-
-MIT License
+MIT. See [LICENSE](LICENSE).
